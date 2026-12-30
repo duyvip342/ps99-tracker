@@ -47,11 +47,12 @@ globals.DuyDuyTrackerConfig={url="https://fixture.invalid",writeToken="fixture-t
 local inv={
  Pet={a={id="Huge Cat",_am=2,pt=0},b={id="Huge Cat",_am=3,pt=2,sh=true},c={id="Titanic Cat",_am=1},d={id="Gargantuan Cat",_am=1},e={id="Dog",_am=9},f={id="Huge Cat",_am=4,pt=1},g={id="Huge Cat",_am=1,pt=2},h={id="Huge Cat",_am=1,sh=true},i={id="Huge Cat",_am=2,pt=1,sh=true}},
  Potion={a={id="Coins",_am=5,tn=3},b={id="Coins",_am=8,tn=1}},
- Enchant={a={id="Strong Pets",_am=6,tn=2}},Misc={a={id="Key",_am=42}},Lootbox={a={id="Gift",_am=2}}}
+ Enchant={a={id="Strong Pets",_am=6,tn=2}},Misc={a={id="Key",_am=42}},Lootbox={a={id="Gift",_am=2}},Unknown={a={id="Unrelated",_am=1}}}
 local reads={}
 local defs={}
 for _,d in pairs(inv.Pet) do defs[d.id]={huge=d.id:find("Huge")~=nil,titanic=d.id:find("Titanic")~=nil,gargantuan=d.id:find("Gargantuan")~=nil,rarity={_id=d.id=="Dog" and "Basic" or "Exclusive"}} end
 local function makeItem(class,d)
+ assert(class~="Unknown","Reader touched an unselected unrelated class")
  reads[#reads+1]=time
  return {GetId=function()return d.id end,GetName=function()return d.id end,GetAmount=function()return d._am end,
  GetIcon=function()return "rbxassetid://123" end,GetType=function()return d.pt or 0 end,IsShiny=function()return d.sh==true end,
@@ -101,6 +102,10 @@ controller.Stop()
 local old=task.co
 assert(coroutine.resume(old))
 assert(coroutine.status(old)=="dead")
+globals.DuyDuyTrackerConfig={send={Pet={enabled=false}}}
+local paused=runtime()
+assert(paused.status=="All groups off" and paused.cycles==0 and task.co==old)
+paused.Stop();assert(paused.status=="Stopped")
 print("Production runtime with simulated Save/Items/HTTP: pacing, quantity, metadata and cleanup PASS")
 '''.replace('EPOCH',str(int(time.time()*1000)-3000)).replace('BUNDLE',literal(bundle))
 code='assert(loadstring('+literal(bundle)+')); print("Production compile-only PASS")\n'+tests+'\ndo\n'+fixture+'\nend\n'

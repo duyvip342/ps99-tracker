@@ -12,8 +12,11 @@ local function list(v,convert,label)
     if type(v)=="string" and norm(v)=="all" then return "all" end
     local input=type(v)=="table" and v or {v}
     assert(#input>0 and #input<=64,label.." cannot be empty")
-    local out={}
-    for _,x in ipairs(input) do out[#out+1]=convert(x) end
+    local out,seen={},{}
+    for _,x in ipairs(input) do
+        local value=convert(x)
+        if not seen[value] then seen[value]=true;out[#out+1]=value end
+    end
     return out
 end
 function Core.Validate(config)
@@ -56,7 +59,7 @@ end
 function Core.Match(row,rule)
     local cls,name=norm(rule.class),norm(rule.name)
     local isPet=row.type=="Pet"
-    local aliases={row.type,row.sourceClass or "",row.category or "",row.rarity or ""}
+    local aliases={row.type,row.sourceClass or "",row.category or "",isPet and (row.rarity or "") or ""}
     if isPet then
         aliases[#aliases+1]=row.size
         if row.size~="Damage" or row.category=="Exclusive" then aliases[#aliases+1]="Exclusive" end
