@@ -1,0 +1,5 @@
+config.private.lua
+*.private.lua
+*.private.json
+test-output/
+.tools/
